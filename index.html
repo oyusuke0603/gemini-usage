@@ -8,20 +8,23 @@
 :root{--bg:#f6f8fc;--card:#fff;--text:#1f1f1f;--sub:#5f6368;--accent:#1a73e8;--line:#dadce0}
 @media(prefers-color-scheme:dark){:root{--bg:#131314;--card:#1e1f20;--text:#e3e3e3;--sub:#9aa0a6;--accent:#8ab4f8;--line:#3c4043}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.4;font-size:14px}
-main{max-width:640px;margin:0 auto;padding:10px 12px}
-h1{font-size:1.05rem;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.3;font-size:clamp(11px,2.2vh,14px)}
+main{max-width:640px;margin:0 auto;padding:8px 10px;height:100dvh;display:flex;flex-direction:column;gap:6px}
+h1{font-size:1em;margin:0;flex:none}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px;overflow:hidden}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-h2{font-size:.9rem;margin:0}
-h2 a{font-size:.75rem;font-weight:400;color:var(--accent);margin-left:6px}
-.big{font-size:1.4rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
-button,input,select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-input[type=number]{width:5.5em}
-button{cursor:pointer}
-.sub{color:var(--sub);font-size:.75rem}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+h2{font-size:1em;margin:0}
+h2 a{font-size:.85em;font-weight:400;color:var(--accent);margin-left:6px}
+.big{font-size:clamp(16px,3.6vh,24px);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:5px;align-items:center;flex-wrap:nowrap;min-width:0}
+button,input,select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-width:0}
+input[type=number]{flex:1 1 0;width:0}
+input[type=time]{flex:0 1 auto}
+button{cursor:pointer;flex:none}
+.sub{color:var(--sub);font-size:.85em;white-space:nowrap}
+.row .sub:last-child{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;flex:none}
 .bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
 .bar>div.low{background:#d93025}
 a{color:var(--accent)}
@@ -29,7 +32,7 @@ a{color:var(--accent)}
 </head>
 <body>
 <main>
-<h1>Gemini 使用量・ノートブック残量 <span class="sub">(入力はこのブラウザ内のみ保存)</span></h1>
+<h1>Gemini 使用量・ノートブック残量</h1>
 
 <section class="card">
 <div class="head"><h2>使用量上限<a href="https://gemini.google.com/usage" target="_blank" rel="noopener">開く</a></h2><div class="big" id="uBig">--%</div></div>
@@ -44,7 +47,7 @@ a{color:var(--accent)}
 <div class="row"><span class="sub">リセット</span>
 <select id="wDay"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select>
 <input type="time" id="wTime" value="09:00"><button id="wReset">保存</button>
-<span class="sub">残り</span><b id="wCount" style="font-variant-numeric:tabular-nums">--日 --:--:--</b></div>
+<span class="sub">残り</span><b id="wCount" style="font-variant-numeric:tabular-nums;white-space:nowrap">--日 --:--</b></div>
 </section>
 
 <section class="card">
@@ -64,7 +67,7 @@ function draw(k,d){
   $(k+'Big').textContent='残り '+pct+'%';
   $(k+'Bar').style.width=pct+'%';
   $(k+'Bar').className=pct<=20?'low':'';
-  $(k+'At').textContent=v.at?'保存日: '+v.at:'';
+  $(k+'At').textContent=v.at?'保存 '+v.at:'';
   $(k+'Used').value=v.used;$(k+'Max').value=v.max;
 }
 const d=load();
@@ -73,7 +76,7 @@ if(d.wr){$('wDay').value=d.wr.day;$('wTime').value=d.wr.time}
 ['u','n','w'].forEach(k=>$(k+'Save').onclick=()=>{
   const used=+$(k+'Used').value,max=+$(k+'Max').value;
   if(!(max>0)||used<0)return;
-  const cur=load();cur[k]={used,max,at:new Date().toLocaleString('ja-JP')};
+  const cur=load();cur[k]={used,max,at:new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
   save(cur);draw(k,cur);
 });
 $('wReset').onclick=()=>{const cur=load();cur.wr={day:+$('wDay').value,time:$('wTime').value};save(cur);tick()};
@@ -84,9 +87,9 @@ function tick(){
   if(t<=now)t.setDate(t.getDate()+7);
   let r=Math.floor((t-now)/1000);const dd=Math.floor(r/86400);r%=86400;
   const p=n=>String(n).padStart(2,'0');
-  $('wCount').textContent=dd+'日 '+p(Math.floor(r/3600))+':'+p(Math.floor(r%3600/60))+':'+p(r%60);
+  $('wCount').textContent=dd+'日 '+p(Math.floor(r/3600))+':'+p(Math.floor(r%3600/60));
 }
-tick();setInterval(tick,1000);
+tick();setInterval(tick,15000);
 </script>
 </body>
 </html>
