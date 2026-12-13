@@ -16,7 +16,7 @@ h1{font-size:1.4rem;margin:0 0 4px}
 h2{font-size:1rem;margin:0 0 10px}
 .big{font-size:2.2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-button,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 input[type=number]{width:6.5em}
 button,.btn{cursor:pointer}
 .btn{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
@@ -42,6 +42,27 @@ button,.btn{cursor:pointer}
 <span class="sub">/</span>
 <input type="number" id="uMax" min="1" placeholder="上限">
 <button id="uSave">保存</button>
+</div>
+<div class="row"><a class="btn" href="https://gemini.google.com/usage" target="_blank" rel="noopener">使用量ページを開く</a></div>
+</section>
+
+<section class="card">
+<h2>1週間の上限</h2>
+<div class="big" id="wBig">--%</div>
+<div class="sub" id="wInfo">1週間の上限の数値を入力してください。</div>
+<div class="bar"><div id="wBar"></div></div>
+<div class="row">
+<input type="number" id="wUsed" min="0" placeholder="使用済み">
+<span class="sub">/</span>
+<input type="number" id="wMax" min="1" placeholder="上限">
+<button id="wSave">保存</button>
+</div>
+<div class="sub" style="margin-top:14px">リセットまで</div>
+<div class="big" id="wCount">--日 --:--:--</div>
+<div class="row">
+<select id="wDay"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select>
+<input type="time" id="wTime" value="09:00">
+<button id="wReset">リセット日時を保存</button>
 </div>
 <div class="row"><a class="btn" href="https://gemini.google.com/usage" target="_blank" rel="noopener">使用量ページを開く</a></div>
 </section>
@@ -77,14 +98,26 @@ function draw(k,d){
   $(k+'Used').value=v.used;$(k+'Max').value=v.max;
 }
 const d=load();
-draw('u',d);draw('n',d);
+draw('u',d);draw('n',d);draw('w',d);
+if(d.wr){$('wDay').value=d.wr.day;$('wTime').value=d.wr.time}
 if(d.at)$('stamp').textContent='最終更新: '+d.at;
-['u','n'].forEach(k=>$(k+'Save').onclick=()=>{
+['u','n','w'].forEach(k=>$(k+'Save').onclick=()=>{
   const used=+$(k+'Used').value,max=+$(k+'Max').value;
   if(!(max>0)||used<0)return;
   const cur=load();cur[k]={used,max};cur.at=new Date().toLocaleString('ja-JP');
   save(cur);draw(k,cur);$('stamp').textContent='最終更新: '+cur.at;
 });
+$('wReset').onclick=()=>{const cur=load();cur.wr={day:+$('wDay').value,time:$('wTime').value};save(cur);tick()};
+function tick(){
+  const wr=load().wr;if(!wr||!wr.time)return;
+  const [h,m]=wr.time.split(':').map(Number),now=new Date(),t=new Date(now);
+  t.setHours(h,m,0,0);t.setDate(t.getDate()+(wr.day-now.getDay()+7)%7);
+  if(t<=now)t.setDate(t.getDate()+7);
+  let r=Math.floor((t-now)/1000);const dd=Math.floor(r/86400);r%=86400;
+  const p=n=>String(n).padStart(2,'0');
+  $('wCount').textContent=dd+'日 '+p(Math.floor(r/3600))+':'+p(Math.floor(r%3600/60))+':'+p(r%60);
+}
+tick();setInterval(tick,1000);
 </script>
 </body>
 </html>
