@@ -8,82 +8,50 @@
 :root{--bg:#f6f8fc;--card:#fff;--text:#1f1f1f;--sub:#5f6368;--accent:#1a73e8;--line:#dadce0}
 @media(prefers-color-scheme:dark){:root{--bg:#131314;--card:#1e1f20;--text:#e3e3e3;--sub:#9aa0a6;--accent:#8ab4f8;--line:#3c4043}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:1.4rem;margin:0 0 4px}
-.lead{color:var(--sub);font-size:.9rem;margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-h2{font-size:1rem;margin:0 0 10px}
-.big{font-size:2.2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-input[type=number]{width:6.5em}
-button,.btn{cursor:pointer}
-.btn{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
-@media(prefers-color-scheme:dark){.btn{color:#131314}}
-.sub{color:var(--sub);font-size:.85rem}
-.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.4;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:10px 12px}
+h1{font-size:1.05rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font-size:.9rem;margin:0}
+h2 a{font-size:.75rem;font-weight:400;color:var(--accent);margin-left:6px}
+.big{font-size:1.4rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+button,input,select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+input[type=number]{width:5.5em}
+button{cursor:pointer}
+.sub{color:var(--sub);font-size:.75rem}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
 .bar>div.low{background:#d93025}
+a{color:var(--accent)}
 </style>
 </head>
 <body>
 <main>
-<h1>Gemini 使用量・ノートブック残量</h1>
-<p class="lead">Google のページはログインが必要で、このサイト内には直接表示できません。公式ページを開いて数値を確認し、ここに入力すると残量をメーターで見られます。入力はこのブラウザ内にだけ保存されます。</p>
+<h1>Gemini 使用量・ノートブック残量 <span class="sub">(入力はこのブラウザ内のみ保存)</span></h1>
 
 <section class="card">
-<h2>Gemini 使用量上限</h2>
-<div class="big" id="uBig">--%</div>
-<div class="sub" id="uInfo">使用量ページの数値を入力してください。</div>
+<div class="head"><h2>使用量上限<a href="https://gemini.google.com/usage" target="_blank" rel="noopener">開く</a></h2><div class="big" id="uBig">--%</div></div>
 <div class="bar"><div id="uBar"></div></div>
-<div class="row">
-<input type="number" id="uUsed" min="0" placeholder="使用済み">
-<span class="sub">/</span>
-<input type="number" id="uMax" min="1" placeholder="上限">
-<button id="uSave">保存</button>
-<span class="sub" id="uAt"></span>
-</div>
-<div class="row"><a class="btn" href="https://gemini.google.com/usage" target="_blank" rel="noopener">使用量ページを開く</a></div>
+<div class="row"><input type="number" id="uUsed" min="0" placeholder="使用済み"><span class="sub">/</span><input type="number" id="uMax" min="1" placeholder="上限"><button id="uSave">保存</button><span class="sub" id="uAt"></span></div>
 </section>
 
 <section class="card">
-<h2>1週間の上限</h2>
-<div class="big" id="wBig">--%</div>
-<div class="sub" id="wInfo">1週間の上限の数値を入力してください。</div>
+<div class="head"><h2>1週間の上限<a href="https://gemini.google.com/usage" target="_blank" rel="noopener">開く</a></h2><div class="big" id="wBig">--%</div></div>
 <div class="bar"><div id="wBar"></div></div>
-<div class="row">
-<input type="number" id="wUsed" min="0" placeholder="使用済み">
-<span class="sub">/</span>
-<input type="number" id="wMax" min="1" placeholder="上限">
-<button id="wSave">保存</button>
-<span class="sub" id="wAt"></span>
-</div>
-<div class="sub" style="margin-top:14px">リセットまで</div>
-<div class="big" id="wCount">--日 --:--:--</div>
-<div class="row">
+<div class="row"><input type="number" id="wUsed" min="0" placeholder="使用済み"><span class="sub">/</span><input type="number" id="wMax" min="1" placeholder="上限"><button id="wSave">保存</button><span class="sub" id="wAt"></span></div>
+<div class="row"><span class="sub">リセット</span>
 <select id="wDay"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select>
-<input type="time" id="wTime" value="09:00">
-<button id="wReset">リセット日時を保存</button>
-</div>
-<div class="row"><a class="btn" href="https://gemini.google.com/usage" target="_blank" rel="noopener">使用量ページを開く</a></div>
+<input type="time" id="wTime" value="09:00"><button id="wReset">保存</button>
+<span class="sub">残り</span><b id="wCount" style="font-variant-numeric:tabular-nums">--日 --:--:--</b></div>
 </section>
 
 <section class="card">
-<h2>ノートブックの残量</h2>
-<div class="big" id="nBig">--%</div>
-<div class="sub" id="nInfo">ノートブックの数値を入力してください。</div>
+<div class="head"><h2>ノートブックの残量<a href="https://gemini.google.com/notebook/16d710b8-0768-40ca-a4f3-8c360d593636" target="_blank" rel="noopener">開く</a></h2><div class="big" id="nBig">--%</div></div>
 <div class="bar"><div id="nBar"></div></div>
-<div class="row">
-<input type="number" id="nUsed" min="0" placeholder="使用済み">
-<span class="sub">/</span>
-<input type="number" id="nMax" min="1" placeholder="上限">
-<button id="nSave">保存</button>
-<span class="sub" id="nAt"></span>
-</div>
-<div class="row"><a class="btn" href="https://gemini.google.com/notebook/16d710b8-0768-40ca-a4f3-8c360d593636" target="_blank" rel="noopener">ノートブックを開く</a></div>
+<div class="row"><input type="number" id="nUsed" min="0" placeholder="使用済み"><span class="sub">/</span><input type="number" id="nMax" min="1" placeholder="上限"><button id="nSave">保存</button><span class="sub" id="nAt"></span></div>
 </section>
-
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -91,17 +59,16 @@ const load=()=>{try{return JSON.parse(localStorage.getItem('gemini-usage'))||{}}
 const save=d=>{try{localStorage.setItem('gemini-usage',JSON.stringify(d))}catch(e){}};
 function draw(k,d){
   const v=d[k];
-  if(!v||!v.max){return}
+  if(!v||!v.max)return;
   const left=Math.max(0,v.max-v.used),pct=Math.round(left/v.max*100);
   $(k+'Big').textContent='残り '+pct+'%';
-  $(k+'Info').textContent=v.used+' / '+v.max+' 使用(残り '+left+')';
   $(k+'Bar').style.width=pct+'%';
   $(k+'Bar').className=pct<=20?'low':'';
   $(k+'At').textContent=v.at?'保存日: '+v.at:'';
   $(k+'Used').value=v.used;$(k+'Max').value=v.max;
 }
 const d=load();
-draw('u',d);draw('n',d);draw('w',d);
+['u','n','w'].forEach(k=>draw(k,d));
 if(d.wr){$('wDay').value=d.wr.day;$('wTime').value=d.wr.time}
 ['u','n','w'].forEach(k=>$(k+'Save').onclick=()=>{
   const used=+$(k+'Used').value,max=+$(k+'Max').value;
