@@ -36,6 +36,7 @@ button,.btn{cursor:pointer}
 <h2>Gemini 使用量上限</h2>
 <div class="big" id="uBig">--%</div>
 <div class="sub" id="uInfo">使用量ページの数値を入力してください。</div>
+<div class="sub" id="uAt"></div>
 <div class="bar"><div id="uBar"></div></div>
 <div class="row">
 <input type="number" id="uUsed" min="0" placeholder="使用済み">
@@ -50,6 +51,7 @@ button,.btn{cursor:pointer}
 <h2>1週間の上限</h2>
 <div class="big" id="wBig">--%</div>
 <div class="sub" id="wInfo">1週間の上限の数値を入力してください。</div>
+<div class="sub" id="wAt"></div>
 <div class="bar"><div id="wBar"></div></div>
 <div class="row">
 <input type="number" id="wUsed" min="0" placeholder="使用済み">
@@ -71,6 +73,7 @@ button,.btn{cursor:pointer}
 <h2>ノートブックの残量</h2>
 <div class="big" id="nBig">--%</div>
 <div class="sub" id="nInfo">ノートブックの数値を入力してください。</div>
+<div class="sub" id="nAt"></div>
 <div class="bar"><div id="nBar"></div></div>
 <div class="row">
 <input type="number" id="nUsed" min="0" placeholder="使用済み">
@@ -81,7 +84,6 @@ button,.btn{cursor:pointer}
 <div class="row"><a class="btn" href="https://gemini.google.com/notebook/16d710b8-0768-40ca-a4f3-8c360d593636" target="_blank" rel="noopener">ノートブックを開く</a></div>
 </section>
 
-<p class="sub" id="stamp"></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -95,17 +97,17 @@ function draw(k,d){
   $(k+'Info').textContent=v.used+' / '+v.max+' 使用(残り '+left+')';
   $(k+'Bar').style.width=pct+'%';
   $(k+'Bar').className=pct<=20?'low':'';
+  $(k+'At').textContent=v.at?'保存日: '+v.at:'';
   $(k+'Used').value=v.used;$(k+'Max').value=v.max;
 }
 const d=load();
 draw('u',d);draw('n',d);draw('w',d);
 if(d.wr){$('wDay').value=d.wr.day;$('wTime').value=d.wr.time}
-if(d.at)$('stamp').textContent='最終更新: '+d.at;
 ['u','n','w'].forEach(k=>$(k+'Save').onclick=()=>{
   const used=+$(k+'Used').value,max=+$(k+'Max').value;
   if(!(max>0)||used<0)return;
-  const cur=load();cur[k]={used,max};cur.at=new Date().toLocaleString('ja-JP');
-  save(cur);draw(k,cur);$('stamp').textContent='最終更新: '+cur.at;
+  const cur=load();cur[k]={used,max,at:new Date().toLocaleString('ja-JP')};
+  save(cur);draw(k,cur);
 });
 $('wReset').onclick=()=>{const cur=load();cur.wr={day:+$('wDay').value,time:$('wTime').value};save(cur);tick()};
 function tick(){
