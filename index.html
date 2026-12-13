@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemini 使用量・ノートブック残量</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--text:#1f1f1f;--sub:#5f6368;--accent:#1a73e8;--line:#dadce0}
+@media(prefers-color-scheme:dark){:root{--bg:#131314;--card:#1e1f20;--text:#e3e3e3;--sub:#9aa0a6;--accent:#8ab4f8;--line:#3c4043}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.lead{color:var(--sub);font-size:.9rem;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:1rem;margin:0 0 10px}
+.big{font-size:2.2rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+input[type=number]{width:6.5em}
+button,.btn{cursor:pointer}
+.btn{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+@media(prefers-color-scheme:dark){.btn{color:#131314}}
+.sub{color:var(--sub);font-size:.85rem}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:8px}
+.bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.bar>div.low{background:#d93025}
+</style>
+</head>
+<body>
+<main>
+<h1>Gemini 使用量・ノートブック残量</h1>
+<p class="lead">Google のページはログインが必要で、このサイト内には直接表示できません。公式ページを開いて数値を確認し、ここに入力すると残量をメーターで見られます。入力はこのブラウザ内にだけ保存されます。</p>
+
+<section class="card">
+<h2>Gemini 使用量上限</h2>
+<div class="big" id="uBig">--%</div>
+<div class="sub" id="uInfo">使用量ページの数値を入力してください。</div>
+<div class="bar"><div id="uBar"></div></div>
+<div class="row">
+<input type="number" id="uUsed" min="0" placeholder="使用済み">
+<span class="sub">/</span>
+<input type="number" id="uMax" min="1" placeholder="上限">
+<button id="uSave">保存</button>
+</div>
+<div class="row"><a class="btn" href="https://gemini.google.com/usage" target="_blank" rel="noopener">使用量ページを開く</a></div>
+</section>
+
+<section class="card">
+<h2>ノートブックの残量</h2>
+<div class="big" id="nBig">--%</div>
+<div class="sub" id="nInfo">ノートブックの数値を入力してください。</div>
+<div class="bar"><div id="nBar"></div></div>
+<div class="row">
+<input type="number" id="nUsed" min="0" placeholder="使用済み">
+<span class="sub">/</span>
+<input type="number" id="nMax" min="1" placeholder="上限">
+<button id="nSave">保存</button>
+</div>
+<div class="row"><a class="btn" href="https://gemini.google.com/notebook/16d710b8-0768-40ca-a4f3-8c360d593636" target="_blank" rel="noopener">ノートブックを開く</a></div>
+</section>
+
+<p class="sub" id="stamp"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem('gemini-usage'))||{}}catch(e){return{}}};
+const save=d=>{try{localStorage.setItem('gemini-usage',JSON.stringify(d))}catch(e){}};
+function draw(k,d){
+  const v=d[k];
+  if(!v||!v.max){return}
+  const left=Math.max(0,v.max-v.used),pct=Math.round(left/v.max*100);
+  $(k+'Big').textContent='残り '+pct+'%';
+  $(k+'Info').textContent=v.used+' / '+v.max+' 使用(残り '+left+')';
+  $(k+'Bar').style.width=pct+'%';
+  $(k+'Bar').className=pct<=20?'low':'';
+  $(k+'Used').value=v.used;$(k+'Max').value=v.max;
+}
+const d=load();
+draw('u',d);draw('n',d);
+if(d.at)$('stamp').textContent='最終更新: '+d.at;
+['u','n'].forEach(k=>$(k+'Save').onclick=()=>{
+  const used=+$(k+'Used').value,max=+$(k+'Max').value;
+  if(!(max>0)||used<0)return;
+  const cur=load();cur[k]={used,max};cur.at=new Date().toLocaleString('ja-JP');
+  save(cur);draw(k,cur);$('stamp').textContent='最終更新: '+cur.at;
+});
+</script>
+</body>
+</html>
